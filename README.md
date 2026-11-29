@@ -53,5 +53,5 @@ Hepsini görmek için: `grep -rn "# Kalıp:" health`
 - `health/app.py` – parçaların birleştirildiği yer
 - `tests/` – testler
 - `demo.py` – örnek senaryo
-
+- `main.py` – etkileşimli konsol uygulaması
 
