@@ -35,14 +35,17 @@ python -m unittest discover -v
 Beklenen son satırlar:
 
 ```
-Ran 64 tests in 0.0xxs
+Ran 70 tests in 0.0xxs
 
 OK
 ```
 
 Ayrıntılar için bkz. [TEST.md](TEST.md).
 
-## 4. Demoyu çalıştırma
+
+## 4. Demoyu ve uygulamayı çalıştırma
+
+Hazır senaryo:
 
 ```bash
 python demo.py
@@ -55,6 +58,27 @@ Demo beş bölümden oluşur:
 3. Geçersiz durum geçişinin reddedilmesi
 4. Tıbbi kayda rol tabanlı erişim ve tembel yükleme (Proxy)
 5. Aynı şikâyet için farklı ciddiyet politikası (Strategy)
+
+Kendi şikâyetinizi yazabileceğiniz etkileşimli uygulama:
+
+```bash
+python main.py
+```
+
+Uygulama önce adınızı sorar, sonra bir menü gösterir:
+
+| Seçim | Ne yapar |
+|---|---|
+| 1 | Şikâyet yazarsınız; sistem klinik ve randevu türünü belirler, randevuyu oluşturur ve onaylayıp onaylamayacağınızı sorar (e/h) |
+| 2 | Tıbbi kaydı bir rolle (doktor, hasta, başka hasta, yönetici) görüntülemeyi dener |
+| 3 | Ciddiyet skoru politikasını değiştirir |
+| q | Çıkış |
+
+Denemek için örnek şikâyetler:
+
+- `Kalbim çok hızlı çarpıyor ve başım dönüyor` → kardiyoloji, genel randevu
+- `Şiddetli göğüs ağrısı var` → doğrudan acil (RAG'e sorulmaz)
+- `Şiddetli karın ağrısı ve mide bulantısı var` → varsayılan politikada genel randevu; 3 numaralı menüden **Conservative** seçip tekrar yazarsanız acil çıkar
 
 ## 5. Kodda kullanım örneği
 
@@ -93,4 +117,5 @@ health/ai/          RAG motoru (embedding, vektör deposu, bilgi tabanı, sahte 
 health/app.py       composition root (somut sınıfların birleştirildiği yer)
 tests/              unittest testleri
 demo.py             uçtan uca gösterim
+main.py             etkileşimli uygulama
 ```
