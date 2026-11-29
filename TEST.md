@@ -1,7 +1,7 @@
 # Test Dokümanı
 
 Testler Python standart kütüphanesindeki `unittest` ile yazılmıştır; ek paket gerekmez.
-Toplam: **64 test**, hepsi geçmektedir.
+Toplam: **70 test**, hepsi geçmektedir.
 
 ## 1. Testleri çalıştırma
 
@@ -12,10 +12,9 @@ Toplam: **64 test**, hepsi geçmektedir.
 | Tek test | `python -m unittest tests.test_proxy.ProxyTests.test_nurse_can_read_but_not_write -v` |
 | pytest ile (isteğe bağlı, kuruluysa) | `pytest -v` |
 
-Beklenen çıktı: `Ran 64 tests ... OK`.
+Beklenen çıktı: `Ran 70 tests ... OK`.
 
 ## 2. Test envanteri
-
 | Dosya | Test sayısı | Neyi doğrular | İlgili kalıp |
 |---|---|---|---|
 | `tests/test_step1.py` | 6 | Veri modellerinin doğrulaması ve değiştirilemezliği; soyut sınıfların doğrudan örneklenememesi; Protocol'ün yapısal tipleme ile çalışması | Temel (domain / arayüzler) |
@@ -25,6 +24,7 @@ Beklenen çıktı: `Ran 64 tests ... OK`.
 | `tests/test_facade.py` | 12 | Kural tabanlı triage (kritik semptom önceliği, klinik yönlendirme, online, varsayılan); Facade ile uçtan uca acil akışı; doğru doktorun bilgilendirilmesi; iptal/tamamlama kuralları; bilinmeyen randevu; hasta gözlemcisinin bir kez eklenmesi; tıbbi kaydın Proxy/RBAC üzerinden okunması; boş şikâyetin reddi | Facade |
 | `tests/test_rag.py` | 19 | Kosinüs benzerliği; embedding'in deterministik ve normalize olması; vektör deposunun sıralaması; üç Strategy'nin aynı girdiden farklı skor üretmesi; motorun skor hesabını Strategy'ye devretmesi ve çalışma zamanında değişim; **kritik semptomda RAG'in hiç çağrılmaması**; eşleşme yoksa güvenlik ağına dönüş; LLM'in karar vermeyip yalnızca gerekçe yazması; LLM hatasında triage'ın bozulmaması; RAG'li sistemle uçtan uca akış | Strategy, RAG |
 | `tests/test_pattern_tags.py` | 1 | Her kalıp rolünün kodda `# Kalıp: <ad> \| Rol: <rol>` yorumuyla işaretlenmiş olması (ders şartı) | Tüm kalıplar |
+| `tests/test_cli.py` | 6 | Etkileşimli uygulama (main.py): genel şikâyette onaydan sonra hasta ve doktora bildirim gitmesi; kritik şikâyette RAG'in atlanması ve randevunun iptal edilebilmesi; tıbbi kayıtta rol seçimi (yönetici reddedilir, doktor izinli); skor politikası değişince aynı şikâyetin farklı sonuç vermesi; boş şikâyet ve geçersiz seçimde çökmemesi; girdi bitince temiz çıkış | Konsol uygulaması |
 
 ## 3. Kullanılan test teknikleri
 
@@ -33,7 +33,7 @@ Beklenen çıktı: `Ran 64 tests ... OK`.
 - **Sahte bağımlılıklar:** Çevrimdışı sahte LLM ve yerel embedding ile testler ağa bağlı değildir.
 - **Alt testler (`subTest`):** Birden çok girdi için tek test içinde ayrı raporlama yapılır.
 - **Sayaçlı yükleyici:** Proxy testlerinde gerçek kaydın kaç kez yüklendiği sayılır.
-
+- **Girdi/çıktı enjeksiyonu:** `main.run()` girdiyi ve çıktıyı dışarıdan alır; testler klavye yerine hazır bir girdi listesi verir ve ekrana yazılanları toplar.
 ## 4. Kalıp – test izlenebilirliği
 
 Her kalıbın tasarım kararı en az bir testle bağlanmıştır:
