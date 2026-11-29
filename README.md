@@ -9,7 +9,7 @@ Sistem tanı koymuyor, sadece yönlendiriyor.
 ## Çalıştırma
 
 ```bash
-python -m unittest discover -v    # testler (64 test)
+python -m unittest discover -v    # testler (70 test)
 python demo.py                    # örnek senaryo
 ```
 
