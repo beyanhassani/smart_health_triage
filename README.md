@@ -11,6 +11,7 @@ Sistem tanı koymuyor, sadece yönlendiriyor.
 ```bash
 python -m unittest discover -v    # testler (70 test)
 python demo.py                    # örnek senaryo
+python main.py                    # etkileşimli uygulama
 ```
 
 Python 3.11 ve üstü yeterli. Ek kütüphane gerekmiyor, internet de gerekmiyor.
