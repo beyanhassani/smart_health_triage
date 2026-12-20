@@ -13,6 +13,8 @@ from typing import Callable
 from ...domain import (Clinic, Complaint, AppointmentStatus, MedicalRecordData, Patient, User)
 from ...interfaces import (Appointment, IAppointmentService, IAppointmentSubject, IMedicalRecord,
                            INotificationService, ITriageEngine)
+from ..command import (CancelAppointmentCommand, CommandInvoker, CompleteAppointmentCommand,
+                       ConfirmAppointmentCommand)
 from ..factory import creator_for
 from ..observer import DoctorObserver, PatientObserver
 from ..proxy import MedicalRecordProxy, RealMedicalRecord
@@ -22,12 +24,14 @@ from ..proxy import MedicalRecordProxy, RealMedicalRecord
 class HealthSystemFacade:
     def __init__(self, triage: ITriageEngine, appointments: IAppointmentService,
                  notifier: INotificationService, subject: IAppointmentSubject,
-                 clock: Callable[[], datetime] = datetime.now) -> None:
+                 clock: Callable[[], datetime] = datetime.now,
+                 invoker: CommandInvoker | None = None) -> None:
         self._triage = triage
         self._appointments = appointments
         self._notifier = notifier
         self._subject = subject
         self._clock = clock
+        self._invoker = invoker or CommandInvoker()
         self._records: dict[str, IMedicalRecord] = {}
         self._observed_patients: set[str] = set()
 
@@ -52,13 +56,20 @@ class HealthSystemFacade:
         return appointment
 
     def confirm_appointment(self, appointment_id: str, message: str = "") -> None:
-        self._appointments.change_status(appointment_id, AppointmentStatus.CONFIRMED, message)
+        self._invoker.execute(ConfirmAppointmentCommand(self._appointments, appointment_id, message))
 
     def cancel_appointment(self, appointment_id: str, reason: str = "") -> None:
-        self._appointments.change_status(appointment_id, AppointmentStatus.CANCELLED, reason)
+        self._invoker.execute(CancelAppointmentCommand(self._appointments, appointment_id, reason))
 
     def complete_appointment(self, appointment_id: str) -> None:
-        self._appointments.change_status(appointment_id, AppointmentStatus.COMPLETED)
+        self._invoker.execute(CompleteAppointmentCommand(self._appointments, appointment_id))
+
+    def undo_last_operation(self) -> str:
+        """Son işlemi geri alır ve açıklamasını döndürür."""
+        return self._invoker.undo_last().description
+
+    def operation_history(self) -> tuple[str, ...]:
+        return self._invoker.history
 
     def read_medical_record(self, user: User, patient_id: str) -> MedicalRecordData:
         record = self._records.get(patient_id)
