@@ -28,3 +28,8 @@ class IAppointmentSubject(ABC):
     def change_status(self, appointment: "Appointment", new_status: AppointmentStatus,
                       message: str = "") -> None:
         """Durumu değiştirir ve gözlemcileri bilgilendirir."""
+
+    @abstractmethod
+    def revert_status(self, appointment: "Appointment", previous_status: AppointmentStatus,
+                      message: str = "") -> None:
+        """Bir işlemi geri alırken durumu eski değerine döndürür ve gözlemcileri bilgilendirir."""

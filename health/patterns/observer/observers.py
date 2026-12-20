@@ -10,6 +10,7 @@ from ...domain import AppointmentEvent, AppointmentStatus, Patient
 from ...interfaces import IAppointmentObserver, INotificationService
 
 _PATIENT_TEXT = {
+    AppointmentStatus.PENDING: "Randevunuz tekrar beklemeye alındı.",
     AppointmentStatus.CONFIRMED: "Randevunuz onaylandı.",
     AppointmentStatus.CANCELLED: "Randevunuz iptal edildi.",
     AppointmentStatus.COMPLETED: "Randevunuz tamamlandı. Geçmiş olsun.",

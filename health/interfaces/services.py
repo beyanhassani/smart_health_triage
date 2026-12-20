@@ -19,9 +19,13 @@ class IAppointmentService(Protocol):
     def change_status(self, appointment_id: str, new_status: AppointmentStatus,
                       message: str = "") -> None: ...
 
+    def revert_status(self, appointment_id: str, previous_status: AppointmentStatus,
+                      message: str = "") -> None: ...
+
     def get(self, appointment_id: str) -> Appointment: ...
 
 
+# Kalıp: Adapter | Rol: Target
 # Kalıp: Facade | Rol: Subsystem arayüzü
 class INotificationService(Protocol):
     def send(self, recipient: str, message: str) -> None: ...

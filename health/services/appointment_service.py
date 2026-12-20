@@ -5,6 +5,7 @@ from ..domain import AppointmentNotFoundError, AppointmentStatus
 from ..interfaces import Appointment, IAppointmentService, IAppointmentSubject
 
 
+# Kalıp: Command | Rol: Receiver
 # Kalıp: Facade | Rol: Subsystem (AppointmentService)
 class AppointmentService(IAppointmentService):
     def __init__(self, subject: IAppointmentSubject) -> None:
@@ -23,3 +24,7 @@ class AppointmentService(IAppointmentService):
     def change_status(self, appointment_id: str, new_status: AppointmentStatus,
                       message: str = "") -> None:
         self._subject.change_status(self.get(appointment_id), new_status, message)
+
+    def revert_status(self, appointment_id: str, previous_status: AppointmentStatus,
+                      message: str = "") -> None:
+        self._subject.revert_status(self.get(appointment_id), previous_status, message)

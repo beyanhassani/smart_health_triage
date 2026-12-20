@@ -1,5 +1,5 @@
 from .enums import AppointmentStatus, AppointmentType, Clinic, Permission, Role
-from .errors import AccessDeniedError, AppointmentNotFoundError, InvalidStatusTransitionError
+from .errors import AccessDeniedError, AppointmentNotFoundError, InvalidStatusTransitionError, NothingToUndoError
 from .models import (
     AppointmentEvent,
     Complaint,
@@ -12,7 +12,7 @@ from .models import (
 )
 
 __all__ = [
-    "AccessDeniedError", "AppointmentNotFoundError", "InvalidStatusTransitionError", "AppointmentEvent", "AppointmentStatus", "AppointmentType",
+    "AccessDeniedError", "AppointmentNotFoundError", "InvalidStatusTransitionError", "NothingToUndoError", "AppointmentEvent", "AppointmentStatus", "AppointmentType",
     "Clinic", "Complaint", "KnowledgeDocument", "MedicalRecordData", "Patient", "Permission", "RetrievedDocument", "Role",
     "TriageResult", "User",
 ]

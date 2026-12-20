@@ -39,6 +39,20 @@ class AppointmentSubject(IAppointmentSubject):
             except Exception as exc:             # bir gözlemcinin hatası diğerlerini engellemesin
                 self._failures.append((observer, exc))
 
+    def revert_status(self, appointment: Appointment, previous_status: AppointmentStatus,
+                      message: str = "") -> None:
+        # Geri alma, normal geçiş kurallarına tabi değildir: işlem öncesindeki duruma döner.
+        old_status = appointment.status
+        appointment.status = previous_status
+        self.notify(AppointmentEvent(
+            appointment_id=appointment.appointment_id,
+            patient_id=appointment.patient.patient_id,
+            old_status=old_status,
+            new_status=previous_status,
+            clinic_name=appointment.clinic_name,
+            message=message,
+        ))
+
     @property
     def failures(self) -> tuple[tuple[IAppointmentObserver, Exception], ...]:
         return tuple(self._failures)

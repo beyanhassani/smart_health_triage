@@ -11,3 +11,7 @@ class InvalidStatusTransitionError(ValueError):
 
 class AppointmentNotFoundError(LookupError):
     """Verilen id ile kayıtlı randevu bulunamadığında fırlatılır."""
+
+
+class NothingToUndoError(LookupError):
+    """Geri alınacak bir işlem kalmadığında fırlatılır."""
