@@ -6,7 +6,7 @@ from typing import Callable
 
 from .ai import (HashingEmbeddingProvider, InMemoryVectorStore, KnowledgeBase, OfflineTemplateLLM,
                  RagTriageEngine, default_documents)
-from .interfaces import SeverityScoringStrategy
+from .interfaces import INotificationService, SeverityScoringStrategy
 from .patterns.facade import HealthSystemFacade
 from .patterns.observer import AppointmentSubject
 from .patterns.strategy import WeightedAverageSeverityStrategy
@@ -28,8 +28,9 @@ def create_default_system(clock: Callable[[], datetime] = datetime.now
 
 
 def create_rag_system(clock: Callable[[], datetime] = datetime.now,
-                      strategy: SeverityScoringStrategy | None = None
-                      ) -> tuple[HealthSystemFacade, InMemoryNotificationService, RagTriageEngine]:
+                      strategy: SeverityScoringStrategy | None = None,
+                      notifier: INotificationService | None = None
+                      ) -> tuple[HealthSystemFacade, INotificationService, RagTriageEngine]:
     """RAG tabanlı triage ile tam sistem. Her şey çevrimdışı (sahte LLM + yerel embedding) çalışır."""
     embedder = HashingEmbeddingProvider()
     store = InMemoryVectorStore()
@@ -42,7 +43,7 @@ def create_rag_system(clock: Callable[[], datetime] = datetime.now,
         safety_net=KeywordTriageEngine(),          # kritik semptom güvenlik ağı
         llm=OfflineTemplateLLM(),
     )
-    notifier = InMemoryNotificationService()
+    notifier = notifier or InMemoryNotificationService()
     subject = AppointmentSubject()
     facade = HealthSystemFacade(triage=engine, appointments=AppointmentService(subject),
                                 notifier=notifier, subject=subject, clock=clock)

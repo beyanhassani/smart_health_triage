@@ -1,19 +1,28 @@
 """Etkileşimli konsol uygulaması.  Kullanım:  python main.py
 
 Şikâyetinizi yazın; sistem triage yapar, randevu oluşturur ve bildirim gönderir.
+Bildirim kanalı olarak ekran, SMS (sahte ağ geçidi) veya e-posta (sahte istemci) seçilebilir.
 Çevrimdışı çalışır (yerel embedding + sahte LLM).
 """
+from html import unescape
+
 from health.app import create_rag_system
-from health.domain import (AccessDeniedError, Clinic, Complaint, MedicalRecordData, Patient, Role,
-                           User)
+from health.domain import (AccessDeniedError, Clinic, Complaint, MedicalRecordData,
+                           NothingToUndoError, Patient, Role, User)
+from health.external.email_client import ExternalEmailClient
+from health.external.sms_gateway import ExternalSmsGateway
+from health.patterns.adapter import EmailNotificationAdapter, SmsNotificationAdapter
 from health.patterns.strategy import (ConservativeSeverityStrategy, TopMatchSeverityStrategy,
                                       WeightedAverageSeverityStrategy)
+from health.services import InMemoryNotificationService
 
 MENU = """
 --- MENÜ ---
 1) Yeni şikâyet gir
 2) Tıbbi kaydı görüntüle (rol seç)
 3) Skor politikasını değiştir
+4) Son işlemi geri al
+5) İşlem geçmişi
 q) Çıkış"""
 
 DOCTORS = {Clinic.EMERGENCY: "dr_acil", Clinic.CARDIOLOGY: "dr_kalp", Clinic.NEUROLOGY: "dr_noroloji",
@@ -25,23 +34,48 @@ STRATEGIES = {"1": ("WeightedAverage", WeightedAverageSeverityStrategy),
               "3": ("TopMatch", TopMatchSeverityStrategy)}
 
 
-def run(input_fn=input, output=print) -> None:
-    facade, notifier, engine = create_rag_system()
-    for clinic, doctor_id in DOCTORS.items():
-        facade.register_doctor(doctor_id, clinic)
+def build_channel(choice: str, patient_key: str):
+    """Seçilen bildirim kanalına göre (bildirim servisi, ekranda gösterilecek satırlar) döndürür."""
+    doctor_ids = list(DOCTORS.values())
+    if choice == "2":      # SMS: Adapter -> ExternalSmsGateway
+        gateway = ExternalSmsGateway()
+        directory = {patient_key: "+905550000001"}
+        directory.update({d: f"+90555000001{i}" for i, d in enumerate(doctor_ids)})
+        return (SmsNotificationAdapter(gateway, directory),
+                lambda: [f"[SMS -> {r.msisdn}] {r.body}" for r in gateway.outbox])
+    if choice == "3":      # E-posta: Adapter -> ExternalEmailClient
+        client = ExternalEmailClient()
+        directory = {patient_key: f"{patient_key}@hasta.example"}
+        directory.update({d: f"{d}@hastane.example" for d in doctor_ids})
+        return (EmailNotificationAdapter(client, directory),
+                lambda: [f"[E-POSTA -> {r.to_addr}] ({r.subject}) {unescape(r.html_body)}"
+                         for r in client.sent_items])
+    notifier = InMemoryNotificationService()
+    return (notifier,
+            lambda: [f"[bildirim -> {n.recipient}] {n.message}" for n in notifier.sent])
 
+
+def run(input_fn=input, output=print) -> None:
     try:
         name = input_fn("Adınız: ").strip() or "Ali"
         email = input_fn("E-posta (boş bırakabilirsiniz): ").strip()
         patient = Patient("p1", name, 30, email)
+        output("   Bildirim kanalı: 1) ekran  2) SMS (sahte ağ geçidi)  3) e-posta (sahte istemci)")
+        notifier, lines = build_channel(input_fn("Kanal seçin (boş = ekran): ").strip(),
+                                        email or patient.patient_id)
+
+        facade, _, engine = create_rag_system(notifier=notifier)
+        for clinic, doctor_id in DOCTORS.items():
+            facade.register_doctor(doctor_id, clinic)
         facade.add_medical_record(MedicalRecordData(patient.patient_id, ("astım",), ("ventolin",), "ilk muayene"))
         shown = 0
 
         def show_new() -> None:
             nonlocal shown
-            for n in notifier.sent[shown:]:
-                output(f"   [bildirim -> {n.recipient}] {n.message}")
-            shown = len(notifier.sent)
+            current = lines()
+            for line in current[shown:]:
+                output("   " + line)
+            shown = len(current)
 
         while True:
             output(MENU)
@@ -95,6 +129,20 @@ def run(input_fn=input, output=print) -> None:
                     continue
                 engine.set_strategy(pick[1]())
                 output(f"   Politika değiştirildi: {pick[0]}")
+
+            elif choice == "4":
+                try:
+                    output(f"   Geri alındı: {facade.undo_last_operation()}")
+                    show_new()
+                except NothingToUndoError:
+                    output("   Geri alınacak işlem yok.")
+
+            elif choice == "5":
+                history = facade.operation_history()
+                if not history:
+                    output("   Henüz işlem yok.")
+                for i, item in enumerate(history, 1):
+                    output(f"   {i}. {item}")
 
             else:
                 output("   Geçersiz seçim.")

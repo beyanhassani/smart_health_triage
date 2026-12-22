@@ -22,6 +22,12 @@ EXPECTED = {
     "health/interfaces/scoring.py": ["SeverityScoringStrategy"],
     "health/patterns/strategy/strategies.py": ["TopMatchSeverityStrategy", "WeightedAverageSeverityStrategy", "ConservativeSeverityStrategy"],
     "health/ai/rag_triage.py": ["RagTriageEngine"],
+    "health/interfaces/command.py": ["AppointmentCommand"],
+    "health/patterns/command/commands.py": ["_StatusChangeCommand", "ConfirmAppointmentCommand", "CancelAppointmentCommand", "CompleteAppointmentCommand"],
+    "health/patterns/command/invoker.py": ["CommandInvoker"],
+    "health/patterns/adapter/adapters.py": ["SmsNotificationAdapter", "EmailNotificationAdapter"],
+    "health/external/sms_gateway.py": ["ExternalSmsGateway"],
+    "health/external/email_client.py": ["ExternalEmailClient"],
 }
 
 
