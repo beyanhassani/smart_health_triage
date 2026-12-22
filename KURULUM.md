@@ -35,13 +35,12 @@ python -m unittest discover -v
 Beklenen son satırlar:
 
 ```
-Ran 70 tests in 0.0xxs
+Ran 92 tests in 0.0xxs
 
 OK
 ```
 
 Ayrıntılar için bkz. [TEST.md](TEST.md).
-
 
 ## 4. Demoyu ve uygulamayı çalıştırma
 
@@ -65,13 +64,15 @@ Kendi şikâyetinizi yazabileceğiniz etkileşimli uygulama:
 python main.py
 ```
 
-Uygulama önce adınızı sorar, sonra bir menü gösterir:
+Uygulama önce adınızı ve e-postanızı, sonra **bildirim kanalını** sorar (ekran, SMS veya e-posta; SMS ve e-posta sahte harici servislerdir ve Adapter üzerinden çalışır). Ardından bir menü gösterir:
 
 | Seçim | Ne yapar |
 |---|---|
 | 1 | Şikâyet yazarsınız; sistem klinik ve randevu türünü belirler, randevuyu oluşturur ve onaylayıp onaylamayacağınızı sorar (e/h) |
 | 2 | Tıbbi kaydı bir rolle (doktor, hasta, başka hasta, yönetici) görüntülemeyi dener |
 | 3 | Ciddiyet skoru politikasını değiştirir |
+| 4 | Son işlemi geri alır (Command) |
+| 5 | İşlem geçmişini listeler |
 | q | Çıkış |
 
 Denemek için örnek şikâyetler:
@@ -79,6 +80,8 @@ Denemek için örnek şikâyetler:
 - `Kalbim çok hızlı çarpıyor ve başım dönüyor` → kardiyoloji, genel randevu
 - `Şiddetli göğüs ağrısı var` → doğrudan acil (RAG'e sorulmaz)
 - `Şiddetli karın ağrısı ve mide bulantısı var` → varsayılan politikada genel randevu; 3 numaralı menüden **Conservative** seçip tekrar yazarsanız acil çıkar
+
+Geri almayı denemek için: bir şikâyet yazıp randevuyu onaylayın, sonra menüden **4** seçin; randevu tekrar "beklemede" durumuna döner ve hasta ile doktora bildirim gider.
 
 ## 5. Kodda kullanım örneği
 
@@ -111,8 +114,9 @@ for bildirim in notifier.sent:
 ```
 health/domain/      enum'lar, değiştirilemez veri modelleri, hata tipleri
 health/interfaces/  tüm soyutlamalar (ABC / Protocol)
-health/patterns/    factory, proxy, observer, facade, strategy gerçeklemeleri
+health/patterns/    factory, proxy, observer, facade, strategy, command, adapter gerçeklemeleri
 health/services/    alt sistem servisleri (triage, randevu, bildirim)
+health/external/    harici SMS / e-posta servis taklitleri (Adapter için)
 health/ai/          RAG motoru (embedding, vektör deposu, bilgi tabanı, sahte LLM)
 health/app.py       composition root (somut sınıfların birleştirildiği yer)
 tests/              unittest testleri
