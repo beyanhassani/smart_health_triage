@@ -1,6 +1,6 @@
 # Smart AI Health & Triage Assistant
 
-EBLG443 Tasarım Kalıpları dönem projesi – Beyan Hassani (20212013122)
+Tasarım Kalıpları dönem projesi – Beyan Hassani (20212013122)
 
 ## Proje ne yapıyor?
 
@@ -60,9 +60,3 @@ Hepsini görmek için: `grep -rn "# Kalıp:" health`
 - `tests/` – testler
 - `demo.py` – örnek senaryo
 - `main.py` – etkileşimli konsol uygulaması
-
-## Kaynaklar ve yapay zekâ kullanımı
-
-- Harici kütüphane kullanmadım, sadece Python standart kütüphanesi var.
-- Projeyi geliştirirken yapay zekâ kod asistanı (Claude, Anthropic) kullandım. Bunu raporumda da belirttim.
-- Kaynaklar: Head First Design Patterns (2. Sürüm), Gamma ve ark., Design Patterns (1994).
