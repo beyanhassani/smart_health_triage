@@ -7,6 +7,7 @@ from datetime import datetime
 from ..domain import AppointmentStatus, AppointmentType, Patient, TriageResult
 
 
+# Kalıp: Composite | Rol: Component
 # Kalıp: Factory Method | Rol: Product
 class Appointment(ABC):
     """Product. Somut ürünler yalnızca etiketle değil, davranışla da farklılaşır."""
@@ -34,6 +35,10 @@ class Appointment(ABC):
 
     @abstractmethod
     def describe(self) -> str: ...
+
+    def leaves(self) -> list["Appointment"]:
+        """Yaprak randevuları döndürür (tek bir randevu için yalnızca kendisi)."""
+        return [self]
 
 
 # Kalıp: Factory Method | Rol: Creator

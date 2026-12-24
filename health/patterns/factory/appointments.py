@@ -11,6 +11,7 @@ from ...domain import AppointmentType, Patient
 from ...interfaces import Appointment
 
 
+# Kalıp: Composite | Rol: Leaf
 # Kalıp: Factory Method | Rol: ConcreteProduct
 class EmergencyAppointment(Appointment):
     """Acil randevu: en yüksek öncelik, en uzun muayene süresi, sıra beklemez."""
@@ -32,6 +33,7 @@ class EmergencyAppointment(Appointment):
                 f"hemen ({self.scheduled_at:%H:%M})")
 
 
+# Kalıp: Composite | Rol: Leaf
 # Kalıp: Factory Method | Rol: ConcreteProduct
 class GeneralAppointment(Appointment):
     """Genel randevu: sıradaki ilk uygun iş gününe planlanır."""
@@ -53,6 +55,7 @@ class GeneralAppointment(Appointment):
                 f"{self.scheduled_at:%d.%m.%Y %H:%M}")
 
 
+# Kalıp: Composite | Rol: Leaf
 # Kalıp: Factory Method | Rol: ConcreteProduct
 class OnlineAppointment(Appointment):
     """Online randevu: fiziksel gitmek gerekmez, görüşme bağlantısı vardır."""
