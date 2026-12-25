@@ -71,6 +71,22 @@ class CliTests(unittest.TestCase):
         self.assertIn("[E-POSTA -> ali@mail.com] (Randevu bildirimi)", out)
         self.assertIn("dr_kalp@hastane.example", out)
 
+    def test_checkup_package_confirmed_as_one_unit(self):
+        out = run_with(["Ali", "", "", "6", "1,2,3", "e", "q"])
+        self.assertIn("[PAKET] Ali - check-up (3 randevu, 60 dk)", out)
+        self.assertIn("Paketiniz onaylandı", out)
+
+    def test_checkup_rejects_invalid_clinics(self):
+        out = run_with(["Ali", "", "", "6", "1,9", "6", "", "q"])
+        self.assertEqual(out.count("Geçersiz seçim."), 2)
+
+    def test_report_formats(self):
+        for pick, expected in [("1", "RANDEVU RAPORU (1 kayıt)"), ("2", "no,tur,hasta,klinik,zaman,durum,sure_dk"),
+                               ("3", "<table>")]:
+            with self.subTest(pick=pick):
+                out = run_with(["Ali", "", "", "1", "Kalbim çok hızlı çarpıyor ve başım dönüyor", "e", "7", pick, "q"])
+                self.assertIn(expected, out)
+
 
 if __name__ == "__main__":
     unittest.main()

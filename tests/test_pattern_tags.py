@@ -28,6 +28,9 @@ EXPECTED = {
     "health/patterns/adapter/adapters.py": ["SmsNotificationAdapter", "EmailNotificationAdapter"],
     "health/external/sms_gateway.py": ["ExternalSmsGateway"],
     "health/external/email_client.py": ["ExternalEmailClient"],
+    "health/patterns/composite/group.py": ["AppointmentGroup"],
+    "health/interfaces/report.py": ["ReportExporter"],
+    "health/patterns/template/exporters.py": ["PlainTextReportExporter", "CsvReportExporter", "HtmlReportExporter"],
 }
 
 

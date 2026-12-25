@@ -12,6 +12,8 @@ from health.domain import (AccessDeniedError, Clinic, Complaint, MedicalRecordDa
 from health.external.email_client import ExternalEmailClient
 from health.external.sms_gateway import ExternalSmsGateway
 from health.patterns.adapter import EmailNotificationAdapter, SmsNotificationAdapter
+from health.patterns.template import (CsvReportExporter, HtmlReportExporter,
+                                      PlainTextReportExporter)
 from health.patterns.strategy import (ConservativeSeverityStrategy, TopMatchSeverityStrategy,
                                       WeightedAverageSeverityStrategy)
 from health.services import InMemoryNotificationService
@@ -23,11 +25,19 @@ MENU = """
 3) Skor politikasını değiştir
 4) Son işlemi geri al
 5) İşlem geçmişi
+6) Check-up paketi oluştur
+7) Randevu raporu al
 q) Çıkış"""
 
 DOCTORS = {Clinic.EMERGENCY: "dr_acil", Clinic.CARDIOLOGY: "dr_kalp", Clinic.NEUROLOGY: "dr_noroloji",
            Clinic.ORTHOPEDICS: "dr_ortopedi", Clinic.INTERNAL_MEDICINE: "dr_dahiliye",
            Clinic.DERMATOLOGY: "dr_cilt"}
+
+CHECKUP_CLINICS = {"1": Clinic.CARDIOLOGY, "2": Clinic.INTERNAL_MEDICINE, "3": Clinic.ORTHOPEDICS,
+                   "4": Clinic.DERMATOLOGY, "5": Clinic.NEUROLOGY}
+
+EXPORTERS = {"1": ("metin", PlainTextReportExporter), "2": ("CSV", CsvReportExporter),
+             "3": ("HTML", HtmlReportExporter)}
 
 STRATEGIES = {"1": ("WeightedAverage", WeightedAverageSeverityStrategy),
               "2": ("Conservative", ConservativeSeverityStrategy),
@@ -143,6 +153,32 @@ def run(input_fn=input, output=print) -> None:
                     output("   Henüz işlem yok.")
                 for i, item in enumerate(history, 1):
                     output(f"   {i}. {item}")
+
+            elif choice == "6":
+                output("   Klinikler: 1) kardiyoloji  2) dahiliye  3) ortopedi  4) dermatoloji  5) nöroloji")
+                keys = [k.strip() for k in input_fn("Klinik numaraları (virgülle, örn. 1,2,3): ").split(",")
+                        if k.strip()]
+                if not keys or any(k not in CHECKUP_CLINICS for k in keys):
+                    output("   Geçersiz seçim.")
+                    continue
+                group = facade.request_checkup(patient, [CHECKUP_CLINICS[k] for k in keys])
+                for line in group.describe().split("\n"):
+                    output("   " + line)
+                show_new()
+                if input_fn("Paket onaylansın mı? (e/h): ").strip().lower() == "e":
+                    facade.confirm_appointment(group.appointment_id, "Paketiniz onaylandı")
+                else:
+                    facade.cancel_appointment(group.appointment_id, "Hasta vazgeçti")
+                show_new()
+
+            elif choice == "7":
+                output("   Biçim: 1) metin  2) CSV  3) HTML")
+                pick = EXPORTERS.get(input_fn("Biçim seçin: ").strip())
+                if pick is None:
+                    output("   Geçersiz seçim.")
+                    continue
+                for line in facade.export_report(pick[1]()).split("\n"):
+                    output("   " + line)
 
             else:
                 output("   Geçersiz seçim.")
