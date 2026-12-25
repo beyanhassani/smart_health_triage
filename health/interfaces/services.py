@@ -24,6 +24,8 @@ class IAppointmentService(Protocol):
 
     def get(self, appointment_id: str) -> Appointment: ...
 
+    def list_all(self) -> list[Appointment]: ...
+
 
 # Kalıp: Adapter | Rol: Target
 # Kalıp: Facade | Rol: Subsystem arayüzü

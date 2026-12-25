@@ -7,14 +7,17 @@ enjekte edilir; Facade somut servis sınıflarını bilmez.
 """
 from __future__ import annotations
 
+import uuid
 from datetime import datetime
-from typing import Callable
+from typing import Callable, Sequence
 
-from ...domain import (Clinic, Complaint, AppointmentStatus, MedicalRecordData, Patient, User)
+from ...domain import (AppointmentStatus, AppointmentType, Clinic, Complaint, MedicalRecordData,
+                       Patient, TriageResult, User)
 from ...interfaces import (Appointment, IAppointmentService, IAppointmentSubject, IMedicalRecord,
-                           INotificationService, ITriageEngine)
+                           INotificationService, ITriageEngine, ReportExporter)
 from ..command import (CancelAppointmentCommand, CommandInvoker, CompleteAppointmentCommand,
                        ConfirmAppointmentCommand)
+from ..composite import AppointmentGroup
 from ..factory import creator_for
 from ..observer import DoctorObserver, PatientObserver
 from ..proxy import MedicalRecordProxy, RealMedicalRecord
@@ -54,6 +57,26 @@ class HealthSystemFacade:
         self._notifier.send(patient.email or patient.patient_id,
                             f"Sayın {patient.name}, randevu talebiniz alındı: {appointment.describe()}")
         return appointment
+
+    def request_checkup(self, patient: Patient, clinics: Sequence[Clinic]) -> AppointmentGroup:
+        """Birden çok klinikte art arda randevu içeren bir check-up paketi oluşturur."""
+        if not clinics:
+            raise ValueError("en az bir klinik seçilmelidir")
+        children = []
+        for clinic in clinics:
+            triage = TriageResult(30.0, clinic, AppointmentType.GENERAL, rationale="check-up paketi")
+            children.append(creator_for(triage, self._clock).book(patient, triage))
+        group = AppointmentGroup(uuid.uuid4().hex[:8], patient, children)
+        group.schedule_sequentially()
+        self._appointments.schedule(group)
+        self._observe(patient)
+        self._notifier.send(patient.email or patient.patient_id,
+                            f"Sayın {patient.name}, check-up paketiniz alındı:\n{group.describe()}")
+        return group
+
+    def export_report(self, exporter: ReportExporter) -> str:
+        """Tüm randevuları (paketler yapraklarına açılarak) seçilen biçimde raporlar."""
+        return exporter.export(self._appointments.list_all())
 
     def confirm_appointment(self, appointment_id: str, message: str = "") -> None:
         self._invoker.execute(ConfirmAppointmentCommand(self._appointments, appointment_id, message))

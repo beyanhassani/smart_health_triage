@@ -28,3 +28,6 @@ class AppointmentService(IAppointmentService):
     def revert_status(self, appointment_id: str, previous_status: AppointmentStatus,
                       message: str = "") -> None:
         self._subject.revert_status(self.get(appointment_id), previous_status, message)
+
+    def list_all(self) -> list[Appointment]:
+        return list(self._appointments.values())
