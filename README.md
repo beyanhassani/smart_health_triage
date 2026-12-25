@@ -1,6 +1,6 @@
 # Smart AI Health & Triage Assistant
 
-Tasarım Kalıpları dönem projesi – Beyan Hassani (20212013122)
+EBLG443 Tasarım Kalıpları dönem projesi – Beyan Hassani (20212013122)
 
 ## Proje ne yapıyor?
 
@@ -11,7 +11,7 @@ Sistem tanı koymuyor, sadece yönlendiriyor.
 ## Çalıştırma
 
 ```bash
-python -m unittest discover -v    # testler (92 test)
+python -m unittest discover -v    # testler (117 test)
 python demo.py                    # örnek senaryo
 python main.py                    # etkileşimli uygulama
 ```
@@ -30,6 +30,8 @@ Ayrıntılar: [KURULUM.md](KURULUM.md) ve [TEST.md](TEST.md).
 | Strategy | Ciddiyet skorunun nasıl hesaplanacağını değiştirebilmek için. | `SeverityScoringStrategy` ve üç somut strateji | `health/interfaces/scoring.py`, `health/patterns/strategy/` |
 | Command | Randevu işlemlerini (onayla, iptal et, tamamla) nesneye çevirip işlem geçmişi tutmak ve son işlemi geri alabilmek için. | `AppointmentCommand`, `Confirm/Cancel/CompleteAppointmentCommand`, `CommandInvoker` (Receiver: `AppointmentService`) | `health/interfaces/command.py`, `health/patterns/command/` |
 | Adapter | Arayüzleri farklı olan harici SMS ve e-posta servislerini kendi bildirim arayüzüme (`INotificationService`) uydurmak için. | `SmsNotificationAdapter`, `EmailNotificationAdapter` (Adaptee: `ExternalSmsGateway`, `ExternalEmailClient`) | `health/patterns/adapter/`, `health/external/` |
+| Composite | Birden çok randevuyu (ör. check-up paketi) tek randevu gibi yönetmek için: onay, iptal ve geri alma pakete tek seferde uygulanıyor. | `Appointment` (Component), `Emergency/General/OnlineAppointment` (Leaf), `AppointmentGroup` (Composite) | `health/interfaces/appointment.py`, `health/patterns/composite/` |
+| Template Method | Randevu raporunu farklı biçimlerde (metin, CSV, HTML) aynı iskeletle üretmek için. | `ReportExporter` (AbstractClass), `PlainText/Csv/HtmlReportExporter` | `health/interfaces/report.py`, `health/patterns/template/` |
 
 Kodda her kalıp rolünün üstünde şöyle bir yorum var:
 
@@ -60,3 +62,9 @@ Hepsini görmek için: `grep -rn "# Kalıp:" health`
 - `tests/` – testler
 - `demo.py` – örnek senaryo
 - `main.py` – etkileşimli konsol uygulaması
+
+## Kaynaklar ve yapay zekâ kullanımı
+
+- Harici kütüphane kullanmadım, sadece Python standart kütüphanesi var.
+- Projeyi geliştirirken yapay zekâ kod asistanı (Claude, Anthropic) kullandım. Bunu raporumda da belirttim.
+- Kaynaklar: Head First Design Patterns (2. Sürüm), Gamma ve ark., Design Patterns (1994).

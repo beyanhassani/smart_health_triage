@@ -1,7 +1,7 @@
 # Test Dokümanı
 
 Testler Python standart kütüphanesindeki `unittest` ile yazılmıştır; ek paket gerekmez.
-Toplam: **92 test**, hepsi geçmektedir.
+Toplam: **117 test**, hepsi geçmektedir.
 
 ## 1. Testleri çalıştırma
 
@@ -12,7 +12,7 @@ Toplam: **92 test**, hepsi geçmektedir.
 | Tek test | `python -m unittest tests.test_proxy.ProxyTests.test_nurse_can_read_but_not_write -v` |
 | pytest ile (isteğe bağlı, kuruluysa) | `pytest -v` |
 
-Beklenen çıktı: `Ran 92 tests ... OK`.
+Beklenen çıktı: `Ran 117 tests ... OK`.
 
 ## 2. Test envanteri
 
@@ -27,7 +27,9 @@ Beklenen çıktı: `Ran 92 tests ... OK`.
 | `tests/test_pattern_tags.py` | 1 | Her kalıp rolünün kodda `# Kalıp: <ad> \| Rol: <rol>` yorumuyla işaretlenmiş olması (ders şartı) | Tüm kalıplar |
 | `tests/test_command.py` | 9 | Komutun durumu değiştirmesi ve geri alması; çalışmadan geri almanın reddi; başarısız komutun geçmişe girmemesi; Invoker'ın ters sırayla geri alması; geçmiş açıklamaları; Facade üzerinden geri almada hasta bildirimi, onay sonrası iptalin geri alınması ve boş geçmişte hata | Command |
 | `tests/test_adapter.py` | 9 | SMS adaptörünün alıcıyı numaraya çevirmesi ve 160 karaktere kısaltması; e-posta adaptörünün adres/dizin çözümlemesi ve HTML kaçışı; bilinmeyen alıcının gönderilmemesi; Facade'ın adaptörlerle değişmeden çalışması ve adaptörlerin birbirinin yerine kullanılabilmesi | Adapter |
-| `tests/test_cli.py` | 10 | Etkileşimli uygulama (main.py): genel şikâyette onaydan sonra bildirim; kritik şikâyette RAG'in atlanması; tıbbi kayıtta rol seçimi; skor politikası değişince farklı sonuç; boş şikâyet ve geçersiz seçimde çökmemesi; girdi bitince temiz çıkış; son işlemi geri alma ve işlem geçmişi; SMS ve e-posta kanallarının Adapter üzerinden çalışması | Konsol uygulaması |
+| `tests/test_composite.py` | 13 | Paket değerlerinin çocuklardan türemesi (süre toplamı, en acil öncelik); tek randevu ile paketin aynı arayüzü paylaşması; durumun çocuklara ve iç içe paketlere yayılması; art arda planlama; başka hastanın randevusunun ve boş paketin reddi; son çocuğun çıkarılamaması; Facade ile check-up akışı, mevcut onay komutunun pakette değişmeden çalışması, tek bildirim ve geri alma | Composite |
+| `tests/test_report.py` | 9 | Template method adımlarının sabit sırası; hook'un (alt bilgi) varsayılan davranışı; soyut adımların zorunluluğu; paketlerin yapraklarına açılması; metin, CSV (özel karakter kaçışı) ve HTML (kaçış, tablo kapanışı) çıktıları; Facade üzerinden üç biçim; boş rapor | Template Method |
+| `tests/test_cli.py` | 13 | Etkileşimli uygulama (main.py): genel şikâyette onaydan sonra bildirim; kritik şikâyette RAG'in atlanması; tıbbi kayıtta rol seçimi; skor politikası değişince farklı sonuç; boş şikâyet ve geçersiz seçimde çökmemesi; girdi bitince temiz çıkış; son işlemi geri alma ve işlem geçmişi; SMS ve e-posta kanalları; check-up paketi ve geçersiz klinik seçimi; üç rapor biçimi | Konsol uygulaması |
 
 ## 3. Kullanılan test teknikleri
 
@@ -50,6 +52,8 @@ Her kalıbın tasarım kararı en az bir testle bağlanmıştır:
 | Observer | Bir gözlemcinin hatası diğerlerini etkilemez | `test_failing_observer_does_not_block_others` |
 | Strategy | Aynı girdiden farklı politika, farklı sonuç | `test_same_input_different_policies`, `test_policy_changes_outcome_for_same_complaint` |
 | Command | İşlem geri alınabilir; başarısız işlem geçmişe girmez | `test_invoker_undoes_in_reverse_order`, `test_failed_command_does_not_remember_state` |
+| Composite | Paket, tek randevu gibi davranır: mevcut komut ve gözlemciler değişmeden çalışır | `test_existing_confirm_command_works_on_group_unchanged`, `test_status_propagates_to_children_and_nested_groups` |
+| Template Method | İskeletin sırası sabittir, alt sınıflar yalnızca adımları doldurur | `test_skeleton_order_is_fixed`, `test_hook_default_footer_is_skipped` |
 | Adapter | Sistem, bildirim kanalı değişse de değişmeden çalışır | `test_facade_works_unchanged_with_sms_adapter`, `test_adapters_are_interchangeable_for_the_system` |
 
 ## 5. Yeni test ekleme

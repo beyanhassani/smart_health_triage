@@ -35,7 +35,7 @@ python -m unittest discover -v
 Beklenen son satırlar:
 
 ```
-Ran 92 tests in 0.0xxs
+Ran 117 tests in 0.0xxs
 
 OK
 ```
@@ -73,6 +73,8 @@ Uygulama önce adınızı ve e-postanızı, sonra **bildirim kanalını** sorar 
 | 3 | Ciddiyet skoru politikasını değiştirir |
 | 4 | Son işlemi geri alır (Command) |
 | 5 | İşlem geçmişini listeler |
+| 6 | Birden çok klinikte art arda randevu içeren bir check-up paketi oluşturur; paket tek randevu gibi onaylanır, iptal edilir veya geri alınır (Composite) |
+| 7 | Randevu raporu alır: metin, CSV veya HTML (Template Method) |
 | q | Çıkış |
 
 Denemek için örnek şikâyetler:
@@ -80,6 +82,8 @@ Denemek için örnek şikâyetler:
 - `Kalbim çok hızlı çarpıyor ve başım dönüyor` → kardiyoloji, genel randevu
 - `Şiddetli göğüs ağrısı var` → doğrudan acil (RAG'e sorulmaz)
 - `Şiddetli karın ağrısı ve mide bulantısı var` → varsayılan politikada genel randevu; 3 numaralı menüden **Conservative** seçip tekrar yazarsanız acil çıkar
+
+Check-up paketini denemek için: menüden **6** seçip `1,2,3` yazın (kardiyoloji, dahiliye, ortopedi); üç randevu art arda planlanır ve paket tek seferde onaylanır. Ardından **7** ile raporu üç biçimde alabilirsiniz.
 
 Geri almayı denemek için: bir şikâyet yazıp randevuyu onaylayın, sonra menüden **4** seçin; randevu tekrar "beklemede" durumuna döner ve hasta ile doktora bildirim gider.
 
